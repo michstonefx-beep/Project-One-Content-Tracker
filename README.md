@@ -8,6 +8,10 @@ Download `content-tracker.apk` from the latest release, install it, then tap **I
 ## Content plan format
 A CSV with 365 rows and the columns `Day`, `Week`, `Month`, `Activity Type`, `Suggested Title` and related detail columns.
 
+## Sync
+Sign in under **Account** with the same email on every device. Changes sync when online, and the app keeps the 7 latest daily backups.
+On a computer, open the web page in Chrome or Edge and use the install button in the address bar.
+
 ## Your data
-The plan and your entries stay on your device and are never uploaded to this repository.
+Data is stored on your device and, when signed in, in your private Firebase space. It is never uploaded to this repository.
 Export a backup regularly, and always before uninstalling or updating the app.

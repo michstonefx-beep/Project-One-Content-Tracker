@@ -30,7 +30,7 @@ button{cursor:pointer}.primary{background:var(--acc);border-color:var(--acc);col
 progress{width:100%;accent-color:var(--acc)}
 textarea{width:100%;min-height:80px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fields>*{width:100%;min-width:0}.fields textarea{grid-column:1/-1}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}
-nav button{flex:1;border:0;border-radius:0;padding:16px 2px}nav button[aria-current=true]{color:var(--acc);font-weight:700}
+nav button{flex:1;border:0;border-radius:0;padding:16px 0;font-size:13px;min-width:0}nav button[aria-current=true]{color:var(--acc);font-weight:700}
 #msg{color:var(--acc)}
 </style>
 </head>
@@ -50,7 +50,7 @@ const day=i=>plan[i-1]||{},get=i=>data[i]||{},isDone=i=>get(i).status==='Done';
 const num=(v)=>+String(v||'').replace(/\D/g,'');
 const titleOf=i=>get(i).title||[day(i)['Suggested Title'],day(i)['Additional Title']].filter(Boolean).join(' + ')||day(i)['Content Format']||'Day '+pad(i);
 const nextDay=()=>{for(let i=1;i<=365;i++)if(!isDone(i))return i;return 365};
-function set(i,k,v){(data[i]??={})[k]=v;store(KEY,data)}
+function set(i,k,v){(data[i]??={})[k]=v;store(KEY,data);touch(i,k)}
 function parseCSV(s){const rows=[];let row=[],f='',inq=false;s=s.replace(/^﻿/,'');
  for(let i=0;i<s.length;i++){const c=s[i];
   if(inq){if(c!=='"')f+=c;else if(s[i+1]==='"'){f+='"';i++}else inq=false}
@@ -65,9 +65,9 @@ function receive(text){try{
   if(!Object.entries(e).every(([k,v])=>+k>=1&&+k<=365&&v&&typeof v==='object'))throw 0;
   const p=j.plan&&j.plan.length?toPlan(j.plan):null;
   if(!confirm('Replace your entries with this backup?'))return;
-  data=e;store(KEY,data);if(p){plan=p;store(PLAN,plan)}say('Backup restored.')}
+  applyBackup(e,p);say('Backup restored.')}
  else{const p=toPlan(parseCSV(text));plan=p;
-  p.forEach((r,i)=>{const s=r['Completion Status'];if(s&&s!=='Not Started'&&!get(i+1).status)set(i+1,'status',s)});
+  p.forEach((r,i)=>{const s=r['Completion Status'];if(s&&s!=='Not Started'&&!get(i+1).status){(data[i+1]??={}).status=s;store(KEY,data)}});planChanged();
   if(store(PLAN,plan))say('Content plan imported: 365 days.')}
  render()}catch(e){say('That file is not a valid 365-day plan or backup.')}}
 function pick(){$('file').value='';$('file').click()}
@@ -107,17 +107,19 @@ const views={
    list.replaceChildren(...(out.length?out:[el('p',{textContent:'No days match.'})]))};
   const s=el('select',{ariaLabel:'Activity type',onchange:e=>{type=e.target.value;fill()}},...['','Publish','Record','Edit','Review','Rest'].map(v=>el('option',{value:v,textContent:v||'All types'})));s.value=type;fill();
   return[el('div',{className:'bar'},el('input',{type:'search',value:q,placeholder:'Search titles and plan',oninput:e=>{q=e.target.value;fill()}}),s),list]},
+ account:()=>accountView(),
  progress(){const all=Object.values(data),row=(n,c,max)=>el('div',{className:'card'},el('p',{textContent:n+': '+c+' / '+max}),el('progress',{max,value:c}));
   return[row('Days done',all.filter(d=>d.status==='Done').length,365),...FLAGS.map(([k,n])=>row(n,all.filter(d=>d[k]).length,365)),
    ...Array.from({length:12},(_,m)=>{const ids=plan.map((d,i)=>num(d.Month)===m+1?i+1:0).filter(Boolean);return row('Month '+pad(m+1,2),ids.filter(isDone).length,ids.length)}),
    el('button',{className:'wide primary',textContent:'Export backup',onclick:backup}),el('button',{className:'wide',textContent:'Import plan or backup',onclick:pick})]}};
 function render(){
- $('nav').hidden=!plan.length;
- if(!plan.length){$('view').replaceChildren(el('div',{className:'card'},el('p',{textContent:'Import your content plan CSV to load the calendar, video titles and recording details. It stays on this device.'})),el('button',{className:'wide primary',textContent:'Import content plan',onclick:pick}));return}
- $('nav').replaceChildren(...[['today','Today'],['calendar','Calendar'],['videos','Videos'],['progress','Progress']].map(([k,n])=>el('button',{textContent:n,ariaCurrent:String(tab===k),onclick:()=>go(k)})));
+ $('nav').replaceChildren(...[['today','Today'],['calendar','Calendar'],['videos','Videos'],['progress','Progress'],['account','Account']].map(([k,n])=>el('button',{textContent:n,ariaCurrent:String(tab===k),onclick:()=>go(k)})));
+ if(!plan.length&&tab!=='account'){$('view').replaceChildren(el('div',{className:'card'},el('p',{textContent:'Import your content plan CSV to load the calendar, video titles and recording details. It is uploaded only to your private account if you sign in.'})),el('button',{className:'wide primary',textContent:'Import content plan',onclick:pick}),el('button',{className:'wide',textContent:'Sign in to get my data',onclick:()=>go('account')}));return}
  $('view').replaceChildren(...(open?detail(open):views[tab]()).filter(Boolean))}
-month=num(day(nextDay()).Month)||1;render();
+month=num(day(nextDay()).Month)||1;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
+<script src="sync.js"></script>
+<script>render();sync()</script>
 </body>
 </html>

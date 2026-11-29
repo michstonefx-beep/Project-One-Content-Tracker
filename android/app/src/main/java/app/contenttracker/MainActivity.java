@@ -24,7 +24,7 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
-        // Only the bundled page is ever loaded; the app has no internet permission.
+        // Only the bundled page is ever loaded; the network is used for sync requests.
         web.addJavascriptInterface(this, "Android");
         web.setWebChromeClient(new WebChromeClient() {
             @Override

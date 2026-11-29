@@ -2,7 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'android/**', '.github/workflows/apk.yml']
+    paths: ['index.html', 'sync.js', 'android/**', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,9 +19,17 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - name: Build
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          BUILD_NUMBER: ${{ github.run_number }}
         run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/app.keystore"
+            export KEYSTORE_FILE="$RUNNER_TEMP/app.keystore"
+            echo "Signing with the permanent key"
+          fi
           mkdir -p android/app/src/main/assets
-          cp index.html android/app/src/main/assets/
+          cp index.html sync.js android/app/src/main/assets/
           gradle -p android assembleDebug
           cp android/app/build/outputs/apk/debug/app-debug.apk content-tracker.apk
       - name: Publish release
