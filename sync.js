@@ -33,7 +33,22 @@ async function signIn(email,password,create){
   store('content-auth-v1',auth);say('Signed in.');render();sync()}catch(e){say(explain(e))}}
 async function resetPassword(email){
  try{await post('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode',{requestType:'PASSWORD_RESET',email});say('If that account exists, a reset email has been sent.')}catch(e){say(explain(e))}}
-function signOut(){auth=null;localStorage.removeItem('content-auth-v1');syncState='';say('Signed out. Your data is still on this device.');render()}
+// An expired session only ends the sign-in: unsynced work must stay on the device.
+function endSession(){auth=null;localStorage.removeItem('content-auth-v1');syncState='';render()}
+// Signing out uploads pending changes, then removes the plan and entries from this device.
+let leaving=false;
+async function signOut(){
+ if(leaving)return;leaving=true;
+ try{say('Syncing before sign out…');if(running)await running;
+  const started=Date.now();await sync();if(!auth)return;
+  const safe=meta.last>=started&&!dirty;
+  if(!confirm(safe?'Sign out? Your plan and entries will be removed from this device. Sign in again to get them back.'
+    :'Could NOT sync. Signing out now will permanently delete changes that exist only on this device. Sign out anyway?'))return say('');
+  clearTimeout(timer);if(running)await running;clearTimeout(timer);
+  data={};plan=[];meta={times:{},planTime:0,owner:null,last:0};dirty=false;pendingRender=false;
+  for(const k of [KEY,PLAN,'content-meta-v1'])localStorage.removeItem(k);
+  open=0;q='';type='';month=1;tab='account';endSession();say('Signed out. Data removed from this device.')
+ }finally{leaving=false}}
 
 async function token(){
  if(Date.now()<auth.expires)return auth.token;
@@ -94,7 +109,7 @@ function sync(){
    for(let tries=0;;tries++){dirty=false;try{changed=await syncOnce()||changed;break}catch(e){if(!conflict(e)||tries>3)throw e}}
    await dailyBackup();meta.last=Date.now();saveMeta();status('Synced '+new Date(meta.last).toLocaleTimeString());if(changed)refresh()}
   catch(e){if(auth!==user)return;
-   if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND/.test(e.message)){signOut();say('Please sign in again.')}
+   if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND/.test(e.message)){endSession();say('Please sign in again.')}
    else status(e instanceof TypeError?'Offline. Changes are saved here and will sync later.':e.status===403?'Sync blocked. Check the Firestore security rules.':'Sync failed: '+e.message)}
  })().finally(()=>{running=null;if(dirty){clearTimeout(timer);timer=setTimeout(sync,3000)}});
  return running}

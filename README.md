@@ -11,7 +11,7 @@ The Android app asks for your fingerprint (or screen lock) each time you open it
 A CSV with 365 rows and the columns `Day`, `Week`, `Month`, `Activity Type`, `Suggested Title` and related detail columns.
 
 ## Sync
-Sign in under **Account** with the same email on every device. Changes sync when online, and the app keeps the 7 latest daily backups.
+Sign in under **Account** with the same email on every device. Changes sync when online, and the app keeps the 7 latest daily backups. The content plan syncs too. Signing out removes it and your entries from that device.
 On a computer, open the web page in Chrome or Edge and use the install button in the address bar.
 
 ## Your data

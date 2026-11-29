@@ -114,7 +114,8 @@ const views={
    el('button',{className:'wide primary',textContent:'Export backup',onclick:backup}),el('button',{className:'wide',textContent:'Import plan or backup',onclick:pick})]}};
 function render(){
  $('nav').replaceChildren(...[['today','Today'],['calendar','Calendar'],['videos','Videos'],['progress','Progress'],['account','Account']].map(([k,n])=>el('button',{textContent:n,ariaCurrent:String(tab===k),onclick:()=>go(k)})));
- if(!plan.length&&tab!=='account'){$('view').replaceChildren(el('div',{className:'card'},el('p',{textContent:'Import your content plan CSV to load the calendar, video titles and recording details. It is uploaded only to your private account if you sign in.'})),el('button',{className:'wide primary',textContent:'Import content plan',onclick:pick}),el('button',{className:'wide',textContent:'Sign in to get my data',onclick:()=>go('account')}));return}
+ if(!plan.length&&tab!=='account'&&auth){$('view').replaceChildren(el('p',{textContent:syncState||'Loading your data…'}),el('button',{className:'wide primary',textContent:'Try again',onclick:()=>sync().then(render)}),el('button',{className:'wide',textContent:'Import content plan',onclick:pick}));return}
+ if(!plan.length&&tab!=='account'){$('view').replaceChildren(el('div',{className:'card'},el('p',{textContent:'Sign in to load your content plan and progress. First time? Import your content plan CSV; once synced, it loads on every device you sign in to.'})),el('button',{className:'wide primary',textContent:'Sign in',onclick:()=>go('account')}),el('button',{className:'wide',textContent:'Import content plan',onclick:pick}));return}
  $('view').replaceChildren(...(open?detail(open):views[tab]()).filter(Boolean))}
 month=num(day(nextDay()).Month)||1;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
