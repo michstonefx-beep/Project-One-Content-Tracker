@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Content Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f1318">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--fg:#17202a;--mute:#667085;--line:#dde1e7;--acc:#1769e0}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#191f27;--fg:#e8edf2;--mute:#98a2b3;--line:#2c343f;--acc:#5b9dff}}
@@ -80,6 +83,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=
  if(!j||Array.isArray(j)||typeof j!=='object'||!Object.entries(j).every(([k,v])=>+k>=1&&+k<=365&&v&&typeof v==='object'))throw 0;
  if(confirm('Replace current entries with this backup?')){data=j;save();stats();render()}}catch(x){$('msg').textContent='That file is not a valid backup.'}e.target.value=''};
 stats();render();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
