@@ -5,6 +5,8 @@ A 365-day tracker for planning, filming and publishing videos. It runs as a web 
 ## Android app
 Download `content-tracker.apk` from the latest release, install it, then tap **Import content plan** and choose your CSV.
 
+The Android app asks for your fingerprint (or screen lock) each time you open it.
+
 ## Content plan format
 A CSV with 365 rows and the columns `Day`, `Week`, `Month`, `Activity Type`, `Suggested Title` and related detail columns.
 
