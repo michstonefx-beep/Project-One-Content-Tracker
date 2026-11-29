@@ -1,17 +1,13 @@
 # Project One Content Tracker
 
-A 365-day tracker for planning, filming and publishing videos. It is a single page (`index.html`) with no installation.
+A 365-day tracker for planning, filming and publishing videos. It runs as a web page or an Android app.
 
-## Use it
-Open `index.html` in a browser, or turn on GitHub Pages (Settings > Pages > Deploy from a branch > `main` / root).
+## Android app
+Download `content-tracker.apk` from the latest release, install it, then tap **Import content plan** and choose your CSV.
 
-- Set each day's title, type and progress (Filmed, Edited, YouTube, TikTok).
-- Record views and Keep / Change / Stop notes.
-- Search, filter by week or status.
-
-## Install on Android
-Open the GitHub Pages address in Chrome, tap the menu, choose **Add to Home screen**, then **Install**. It works offline after the first visit.
+## Content plan format
+A CSV with 365 rows and the columns `Day`, `Week`, `Month`, `Activity Type`, `Suggested Title` and related detail columns.
 
 ## Your data
-Entries are saved only in your browser and are never uploaded to this repository.
-Use **Export backup** regularly; **Import** restores it, also on another device.
+The plan and your entries stay on your device and are never uploaded to this repository.
+Export a backup regularly, and always before uninstalling or updating the app.
