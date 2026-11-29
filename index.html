@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Tracker</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#17202a;--mute:#667085;--line:#dde1e7;--acc:#1769e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#191f27;--fg:#e8edf2;--mute:#98a2b3;--line:#2c343f;--acc:#5b9dff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:24px 16px}
+h1{margin:0 0 12px}
+input,select,button,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
+button{cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat,.day{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:22px}
+progress{width:100%;accent-color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.bar input[type=search]{flex:1;min-width:180px}
+.day{margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row .title{flex:1;min-width:180px}
+.num{font-weight:700;width:72px}
+label{white-space:nowrap}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mute)}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px}
+.more textarea{grid-column:1/-1;min-height:60px}
+#msg{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Content Tracker</h1>
+<div class="stats" id="stats"></div>
+<div class="bar">
+<input type="search" id="q" placeholder="Search title or notes" aria-label="Search">
+<select id="week" aria-label="Week"></select>
+<select id="status" aria-label="Status"><option value="">All statuses</option><option value="todo">Not filmed</option><option value="edit">Filmed, not edited</option><option value="post">Edited, not posted</option><option value="done">Posted</option></select>
+<button id="exp">Export backup</button>
+<button id="imp">Import</button>
+<input type="file" id="file" accept=".json" hidden>
+</div>
+<p id="msg" role="status"></p>
+<div id="list"></div>
+</main>
+<script>
+const KEY='content-tracker-v1',FLAGS=[['filmed','Filmed'],['edited','Edited'],['yt','YouTube'],['tt','TikTok']];
+const TYPES=['','Long video','Short','Record only','Sound check','Rest'];
+const $=id=>document.getElementById(id),pad=(n,l)=>String(n).padStart(l,'0');
+let data={};
+try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));$('msg').textContent=''}catch(e){$('msg').textContent='Could not save in this browser. Use Export backup.'}}
+function el(tag,props,...kids){const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n}
+function field(day,key,node){const check=node.type==='checkbox';node[check?'checked':'value']=(data[day]||{})[key]||(check?false:'');
+ node.addEventListener(check||node.tagName==='SELECT'?'change':'input',()=>{(data[day]??={})[key]=check?node.checked:node.value;save();stats()});return node}
+function stats(){const all=Object.values(data);$('stats').replaceChildren(...FLAGS.map(([k,name])=>{const c=all.filter(d=>d[k]).length;
+ return el('div',{className:'stat'},name,el('b',{textContent:c+' / 365'}),el('progress',{max:365,value:c}))}))}
+function render(){const q=$('q').value.toLowerCase(),w=+$('week').value,s=$('status').value,out=[];
+ for(let i=1;i<=365;i++){const d=data[i]||{},wk=Math.ceil(i/7),posted=d.yt||d.tt;
+  if(w&&wk!==w)continue;
+  if(q&&!('day '+pad(i,3)+' '+(d.title||'')+' '+(d.notes||'')).toLowerCase().includes(q))continue;
+  if(s==='todo'&&d.filmed||s==='edit'&&!(d.filmed&&!d.edited)||s==='post'&&!(d.edited&&!posted)||s==='done'&&!posted)continue;
+  const type=el('select',{ariaLabel:'Type'},...TYPES.map(t=>el('option',{value:t,textContent:t||'Type'})));
+  const text=(k,p,t='text')=>field(i,k,el('input',{type:t,placeholder:p,ariaLabel:p,min:0}));
+  out.push(el('div',{className:'day'},
+   el('div',{className:'row'},el('span',{className:'num',textContent:'Day '+pad(i,3)}),Object.assign(text('title','Video title'),{className:'title'}),field(i,'type',type)),
+   el('div',{className:'row'},...FLAGS.map(([k,name])=>el('label',{},field(i,k,el('input',{type:'checkbox'})),' '+name))),
+   el('details',{},el('summary',{textContent:'Results and notes'}),el('div',{className:'more'},
+    text('ytViews','YouTube views','number'),text('ttViews','TikTok views','number'),text('swiped','Viewed vs swiped away %','number'),text('retention','Retention %','number'),
+    field(i,'notes',el('textarea',{placeholder:'Keep / Change / Stop',ariaLabel:'Notes'}))))))}
+ $('list').replaceChildren(...(out.length?out:[el('p',{textContent:'No days match.'})]))}
+$('week').append(el('option',{value:0,textContent:'All weeks'}),...Array.from({length:53},(_,i)=>el('option',{value:i+1,textContent:'Week '+pad(i+1,2)})));
+$('week').value=1;
+['q','week','status'].forEach(id=>$(id).addEventListener('input',()=>{if(id!=='week'&&$(id).value)$('week').value=0;render()}));
+$('exp').onclick=()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'})),download:'content-tracker-backup.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());
+ if(!j||Array.isArray(j)||typeof j!=='object'||!Object.entries(j).every(([k,v])=>+k>=1&&+k<=365&&v&&typeof v==='object'))throw 0;
+ if(confirm('Replace current entries with this backup?')){data=j;save();stats();render()}}catch(x){$('msg').textContent='That file is not a valid backup.'}e.target.value=''};
+stats();render();
+</script>
+</body>
+</html>
