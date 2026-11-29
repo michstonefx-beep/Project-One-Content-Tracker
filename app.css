@@ -1,0 +1,24 @@
+:root{--bg:#f6f7f9;--card:#fff;--fg:#17202a;--mute:#667085;--line:#dde1e7;--acc:#1769e0;--Publish:#1769e0;--Record:#d9485f;--Edit:#8b5cf6;--Review:#d08700;--Rest:#7b8794;--done:#168a50}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#191f27;--fg:#e8edf2;--mute:#98a2b3;--line:#2c343f;--acc:#5b9dff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding-bottom:76px}
+main{max-width:760px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0 0 12px}h2{font-size:20px;margin:8px 0}h3{font-size:13px;color:var(--mute);margin:0 0 4px}
+input,select,button,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+button{cursor:pointer}.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.wide{width:100%;margin-bottom:8px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.card p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;border-radius:20px;padding:2px 9px;color:#fff;margin:0 6px 4px 0;background:var(--Rest)}
+.bar{display:flex;gap:8px;margin-bottom:12px;align-items:center}.bar>*{flex:1;min-width:0}.bar button.small{flex:0 0 52px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cell{min-height:64px;padding:6px 2px;text-align:center;border-top:5px solid var(--Rest)}
+.cell b{display:block;font-size:17px}.cell span{font-size:11px;color:var(--mute)}
+.cell.done{background:var(--done);color:#fff}.cell.done span{color:#fff}
+.cell.next{outline:3px solid var(--acc)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+progress{width:100%;accent-color:var(--acc)}
+textarea{width:100%;min-height:80px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fields>*{width:100%;min-width:0}.fields textarea{grid-column:1/-1}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;border:0;border-radius:0;padding:16px 0;font-size:13px;min-width:0}nav button[aria-current=true]{color:var(--acc);font-weight:700}
+#msg{color:var(--acc)}

@@ -12,7 +12,7 @@ A CSV with 365 rows and the columns `Day`, `Week`, `Month`, `Activity Type`, `Su
 
 ## Sync
 Sign in under **Account** with the same email on every device. Changes sync when online, and the app keeps the 7 latest daily backups. The content plan syncs too. Signing out removes it and your entries from that device.
-On a computer, open the web page in Chrome or Edge and use the install button in the address bar.
+On a computer, open `desktop.html` on the web page address in Chrome or Edge and use the install button in the address bar.
 
 ## Your data
 Data is stored on your device and, when signed in, in your private Firebase space. It is never uploaded to this repository.

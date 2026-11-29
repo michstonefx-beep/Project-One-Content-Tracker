@@ -1,0 +1,33 @@
+/* Wide windows: side menu, no page scrolling, content fills the window. */
+@media (min-width:900px) and (min-height:500px){
+html,body{height:100%;overflow:hidden}
+body{display:flex;padding:0}
+nav{position:static;order:-1;flex-direction:column;justify-content:flex-start;width:180px;flex:none;border:0;border-right:1px solid var(--line);padding:16px 10px;gap:4px}
+nav button{flex:none;text-align:left;padding:12px 14px;font-size:15px;border-radius:10px;background:transparent}
+nav button[aria-current=true]{background:var(--bg)}
+main{flex:1;min-width:0;max-width:none;margin:0;padding:14px 18px;display:flex;flex-direction:column;height:100%}
+h1{font-size:19px;margin-bottom:8px}#msg{margin:0}#msg:not(:empty){margin-bottom:8px}
+#view{flex:1;min-height:0;overflow:auto}
+.card{margin:0}
+[data-view=day]{display:grid;grid-template-columns:320px 1fr;grid-template-rows:auto 1fr;gap:0 16px;overflow:hidden}
+[data-view=day]>*{min-height:0;overflow:auto}
+[data-view=day] .head{grid-column:1}[data-view=day] .results{grid-column:1;grid-row:2}
+[data-view=day] .plan{grid-column:2;grid-row:1/3;overflow:auto}
+[data-view=day] .columns{columns:240px;column-gap:8px}
+[data-view=day] .plan .card{break-inside:avoid;margin-bottom:8px;padding:7px 10px;font-size:13px;line-height:1.32}
+[data-view=day] .bar{margin-bottom:6px}[data-view=day] .bar>*{padding:5px}
+[data-view=day] h2{font-size:17px;margin:4px 0}[data-view=day] .wide{padding:7px}
+[data-view=day] .checks{padding:8px 12px;gap:4px}
+.results .fields{gap:6px}.results input,.results textarea{padding:6px 8px}.results textarea{min-height:56px}
+[data-view=calendar]{display:flex;flex-direction:column}
+[data-view=calendar] .bar{max-width:420px}
+[data-view=calendar] .grid{flex:1;min-height:0;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+[data-view=calendar] .cell{min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px}
+[data-view=today],[data-view=progress]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}
+[data-view=today]>h2,[data-view=today]>h3,[data-view=today]>progress{grid-column:1/-1;margin:0}
+[data-view=progress]{grid-template-columns:repeat(4,minmax(0,1fr))}
+[data-view=progress] .wide{margin:0}
+[data-view=videos]{display:flex;flex-direction:column}
+[data-view=videos]>div:last-child{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;align-content:start}
+[data-view=account],[data-view=""]{width:100%;max-width:640px;margin:0 auto}
+}

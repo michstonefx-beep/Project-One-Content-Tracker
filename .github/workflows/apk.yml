@@ -2,7 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'sync.js', 'android/**', '.github/workflows/apk.yml']
+    paths: ['index.html', 'sync.js', 'app.js', 'app.css', 'android/**', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -29,7 +29,7 @@ jobs:
             echo "Signing with the permanent key"
           fi
           mkdir -p android/app/src/main/assets
-          cp index.html sync.js android/app/src/main/assets/
+          cp index.html sync.js app.js app.css android/app/src/main/assets/
           gradle -p android assembleDebug
           cp android/app/build/outputs/apk/debug/app-debug.apk content-tracker.apk
       - name: Publish release

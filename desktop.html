@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Tracker Desktop</title>
+<link rel="manifest" href="desktop.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f1318">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="desktop.css">
+</head>
+<body>
+<main><h1>Content Tracker</h1><p id="msg" role="status"></p><div id="view"></div></main>
+<nav id="nav"></nav>
+<input type="file" id="file" hidden>
+<script src="app.js"></script>
+<script src="sync.js"></script>
+<script>render();sync()</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+ "name": "Content Tracker Desktop",
+ "short_name": "Tracker Desktop",
+ "id": "./desktop.html",
+ "start_url": "./desktop.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0f1318",
+ "theme_color": "#0f1318",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
